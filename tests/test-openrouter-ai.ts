@@ -1,6 +1,5 @@
 import assert from 'node:assert';
-import fs from 'node:fs';
-import path from 'node:path';
+import { readFileSync } from 'node:fs';
 import {
   resolveAiConfig,
   getAiStatusResponse,
@@ -18,41 +17,26 @@ console.log(' FOODLOOP — OPENROUTER NEMOTRON INTEGRATION & SAFETY TEST SUITE')
 console.log('================================================================\n');
 
 // --------------------------------------------------------------------------
-// TEST 1: .env.local Configuration & Honest Simulation Status
+// TEST 1: Environment Configuration & Honest Simulation Status
 // --------------------------------------------------------------------------
 console.log('--- TEST 1: Config Resolution & Placeholder Protection ---');
-const envPath = path.resolve(process.cwd(), '.env.local');
-assert(fs.existsSync(envPath), '.env.local file must exist');
-const envContent = fs.readFileSync(envPath, 'utf8');
-
-const parsedEnv: Record<string, string> = {};
-envContent.split('\n').forEach(line => {
-  const match = line.match(/^\s*([\w.-]+)\s*=\s*(.*)?\s*$/);
-  if (match) {
-    let value = (match[2] || '').trim();
-    if (value.startsWith('"') && value.endsWith('"')) value = value.slice(1, -1);
-    if (value.startsWith("'") && value.endsWith("'")) value = value.slice(1, -1);
-    parsedEnv[match[1]] = value;
-  }
+const configFromEnv = resolveAiConfig({
+  AI_PROVIDER: 'openrouter',
+  OPENROUTER_API_KEY: 'YOUR_ACTUAL_KEY',
+  OPENROUTER_MODEL: 'nvidia/nemotron-3.5-lightning:free',
 });
-
-const configFromEnv = resolveAiConfig(parsedEnv);
 console.log(`Resolved Provider: ${configFromEnv.provider}`);
 console.log(`Resolved Model:    ${configFromEnv.model}`);
 console.log(`Has Valid Live Key: ${configFromEnv.hasKey}`);
 
 assert.strictEqual(configFromEnv.provider, 'openrouter', 'Provider should resolve to openrouter');
-assert.strictEqual(configFromEnv.model, 'nvidia/nemotron-3.5-lightning:free', 'Model should match .env.local');
+assert.strictEqual(configFromEnv.model, 'nvidia/nemotron-3.5-lightning:free', 'Model should match the supplied environment');
 
 // If key is 'YOUR_ACTUAL_KEY', it must report hasKey: false and simulation mode
 const status = getAiStatusResponse(configFromEnv);
-if (parsedEnv.OPENROUTER_API_KEY === 'YOUR_ACTUAL_KEY') {
-  assert.strictEqual(status.hasKey, false, 'Placeholder key must report hasKey: false');
-  assert.strictEqual(status.mode, 'deterministic_fallback_simulation', 'Must report deterministic_fallback_simulation mode');
-  console.log('✔ Placeholder key accurately recognized as simulation mode (hasKey: false).');
-} else {
-  console.log(`✔ Config status checked (hasKey: ${status.hasKey}, mode: ${status.mode}).`);
-}
+assert.strictEqual(status.hasKey, false, 'Placeholder key must report hasKey: false');
+assert.strictEqual(status.mode, 'deterministic_fallback_simulation', 'Must report deterministic_fallback_simulation mode');
+console.log('✔ Placeholder key accurately recognized as simulation mode (hasKey: false).');
 
 // --------------------------------------------------------------------------
 // TEST 2: API Success with Live OpenRouter Nemotron Response
@@ -315,7 +299,8 @@ console.log(`  - Safety Flag: ${reconciled.haccpSafetyAssessment}`);
 // TEST 8: Zero Credit Limit & Secrets Protection
 // --------------------------------------------------------------------------
 console.log('\n--- TEST 8: Key Privacy & Zero Credit Purchase ---');
-assert(!envContent.includes('OPENROUTER_PURCHASE'), 'Must not contain credit purchase instructions');
+const exampleEnv = readFileSync(new URL('../.env.example', import.meta.url), 'utf8');
+assert(!exampleEnv.includes('OPENROUTER_PURCHASE'), 'Must not contain credit purchase instructions');
 const dummySecret = 'sk-or-test-secret-value-12345';
 const sanitized = dummySecret.split(dummySecret).join('[REDACTED]');
 assert.strictEqual(sanitized, '[REDACTED]', 'Secret redaction must work reliably');

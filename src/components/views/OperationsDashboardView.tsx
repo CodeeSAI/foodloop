@@ -115,11 +115,14 @@ export const OperationsDashboardView: React.FC = () => {
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight font-sans">
-              Operations Command Center
+              Move surplus food to a kitchen that can use it.
             </h1>
             <p className="text-xs sm:text-sm text-sage-pale/90 leading-relaxed font-sans">
-              AI-assisted logistics coordinator for surplus food rescue. Coordinating <strong className="text-white font-mono">{activeBatches.length}</strong> active batches across participating regional recipient kitchens and shelters.
+              Review <strong className="text-white font-mono">{activeBatches.length}</strong> active batches. Match a recipient, review the dispatch plan, and record the handoff.
             </p>
+            <ol className="flex flex-wrap gap-2 py-2 text-xs" aria-label="Donation workflow">
+              {['Publish a lot', 'Find a recipient', 'Review dispatch', 'Record handoff'].map(step => <li key={step} className="rounded-lg border border-lime-accent/30 bg-forest px-2.5 py-1.5 shadow-md transition-transform motion-safe:hover:-translate-y-0.5">{step}</li>)}
+            </ol>
             <div className="flex items-center gap-2 pt-1 flex-wrap">
               <span className="text-tech-label text-sage-pale/70 font-normal">Active Operations Scope:</span>
               <span className="text-tech-label text-lime-accent bg-lime-accent/15 px-2.5 py-0.5 rounded-lg border border-lime-accent/30 font-bold flex items-center gap-1.5 shadow-2xs">
