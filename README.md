@@ -14,7 +14,7 @@ FOODLOOP brings surplus donation management, recipient matching, safety constrai
   <a href="https://github.com/CodeeSAI/foodloop"><strong>💻 Source Code</strong></a>
 </p>
 
-![FOODLOOP Operations Dashboard](docs/screenshots/sprint-landing.png)
+![FOODLOOP Operations Dashboard](docs/screenshots/01-operations-dashboard.png)
 
 <sub>Product screenshots from the FOODLOOP demonstration interface. Some operational records and telemetry shown are illustrative demo data.</sub>
 
@@ -259,7 +259,3 @@ Built to explore how AI-assisted coordination and explicit safety constraints ca
 **[Live Demo](https://foodloop-tau.vercel.app) · [GitHub Repository](https://github.com/CodeeSAI/foodloop)**
 
 </div>
-
-## Start a rescue workflow
-
-Start with **Create Donation**, review eligible recipient kitchens in **Recipient Matching**, then open the planner to review and approve the proposed dispatch. The compatibility checks are deterministic. Provider errors switch the planner to its labeled fallback.
